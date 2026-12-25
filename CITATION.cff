@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this work if you use the proof or the accompanying software."
+title: "The parameterized complexity of 2-Visits with few duplicate deadlines"
+authors:
+  - name: "dIHlHIb"
+version: "1.0.0"
+type: software
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - parameterized complexity
+  - scheduling
+  - finite pinwheel scheduling
+  - 2-Visits

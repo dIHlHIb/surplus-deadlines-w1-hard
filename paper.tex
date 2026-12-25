@@ -1,0 +1,619 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={The parameterized complexity of 2-Visits with few duplicate deadlines},pdfauthor={dIHlHIb}}
+\newcommand{\W}{\mathrm{W}[1]}
+\newcommand{\clq}{\textnormal{\textsc{Clique}}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\para}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\rule{.6em}{.6em}}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries The parameterized complexity of 2-Visits\\[4pt]
+with few duplicate deadlines\par}
+\medskip
+{\large dIHlHIb}\\[2pt]
+25 December 2026
+\end{center}
+
+\begin{abstract}
+For distinct deadlines, 2-Visits is solvable in linear time. How hard is it to
+handle $r$ extra copies? We prove $\W$-hardness by mapping $k$-\clq{}
+to instances with exactly $6k(k-1)$ extra copies.
+In the associated numerical matching problem each surplus copy ends an
+increasing path. Constraints on when those paths can cover a threshold
+force a sequence of averages. The averages encode permutations of digits,
+and equality in a final weighted sum tests membership in prescribed lists.
+\end{abstract}
+
+\section{The question}
+
+In 2-Visits, task $i$ has a positive integer deadline $d_i$. A schedule
+partitions the slots $1,\ldots,2N$ among $N$ labelled tasks, giving task $i$
+two slots $x<y$ with $x\le d_i$ and $y-x\le d_i$. We take the deadlines in
+sorted order and at most $2N$, as in \cite[Definitions 2--3 and Remark 1]{kmtp}.
+For multiplicities $\mu_d$ in the multiset $\mathcal D$ put
+\[
+ r=N-|\supp\mathcal D|=\sum_{d\in\supp\mathcal D}
+       (\mu_d-1).
+\]
+This counts the deletions needed to make the input a set.
+
+Kanellopoulos, Pergaminelis, Kokkou, Markou and Pagourtzis \cite{soda}
+introduced 2-Visits and gave a linear-time algorithm on sets. Kanellopoulos,
+Mitropoulos, Pergaminelis and Tolias \cite{kmtp} proved strong NP-completeness
+even at maximum multiplicity two, which still allows $r$ to grow linearly.
+They ask \lq\lq whether 2-Visits can be parameterized by the number of
+duplicates'' \cite[Section 8, p.~27]{kmtp}. We study fixed-parameter
+tractability with surplus $r$ as the parameter.
+
+This parameter also bounds other ways of counting repetitions. There
+are at most $r$ repeated values and at most $2r$ tasks whose deadline
+is repeated. A reduction bounding $r$ bounds either count, without
+needing the converse.
+
+\para{Theorem.}
+\emph{2-Visits is $\W$-hard parameterized by $r$. For a simple input graph the
+reduction from $k$-\clq{} has $r=6k(k-1)$.}
+
+\para{Proof plan.}
+We use the standard $\W$-completeness of \clq{} parameterized by $k$
+\cite{df}. Assume $k\ge3$ and $n\ge2$. Otherwise decide the instance directly and
+put $r=6k(k-1)$. A yes instance consists of $r+1$ tasks of deadline
+$r+1$, scheduled in two rounds. For no, take $r+1$ tasks of deadline
+one if $r>0$, and deadlines $1,2$ if $r=0$ (the first task occupies
+slots 1 and 2). All these instances have the specified surplus.
+
+First we express
+vertex consistency by lists of integers. We then give the matching
+interface and the construction. A forward schedule is easy to describe
+once one knows which paths to use. For the converse we start at the
+last comparison and work backwards to prove that arbitrary feasible
+paths must play those roles. Finally we bound each output separately
+and show that every bound must be tight.
+
+\newpage
+\section{Encoding the graph by lists}
+
+Number the vertices from $0$ to $n-1$. Use $m=k(k-1)$ rows, indexed in
+lexicographic order by ordered pairs $(i,j)$ of distinct positions in
+$[k]$, where $[a]=\{1,\ldots,a\}$. Set
+\[
+ \ell=\lceil\log_2(n^2+1)\rceil,\quad M=2^\ell,\quad K=mM,\quad
+ R=mM^2+1,\quad J=3\ell .
+\]
+Column $t=1,\ldots,J$ has weight $W_t=R^c2^b$, in lexicographic order
+of $(c,b)$ for $0\le c<3$, $0\le b<\ell$. Each column must be a
+permutation of the $m$ digits
+\[
+ \{2Mh,\,2Mh+1:0\le h<m/2\}.
+\]
+Every digit is below $K$, so within each group $c$ the sum using just
+the bit weights is below $K(M-1)<R$. Each row $i$ must have weighted
+sum in a specified list $L_i\subseteq[0,R^3)$ of integers.
+
+\para{Lemma 1.}
+\emph{Lists of size at most $n(n-1)$ per row suffice to make such an
+array exist exactly when the graph has a $k$-clique.}
+
+\para{Construction.}
+In group 0 link $(i,j)$ with $(j,i)$. For each fixed $i$, take the path
+through its rows in increasing order of $j$. Put its links alternately
+in groups 1 and 2. In each group pair off unused rows with dummy links.
+This is possible since $m$ is even. In each of the three perfect matchings
+number the links from $0$ to $m/2-1$ and order the ends of each link.
+
+A row $(i,j)$ chooses an oriented edge $(u,v)$. Here $u$ represents
+position $\min(i,j)$ and $v$ represents $\max(i,j)$. Its proposal for
+group 0 is $nu+v$. On a path link it proposes the vertex representing
+$i$, and on a dummy link it proposes zero. For proposal $z$ on link
+$h$ use group sum
+\[
+ 2Mh(M-1)+
+ \begin{cases}
+ z &\text{at the first end},\\
+ M-1-z &\text{at the second end}.
+ \end{cases}
+\]
+Combine these three group sums in radix $R$ and include the result in
+the row list for each allowed choice of edge.
+
+\para{Example.}
+With $n=3$ and $M=16$, the digits for block 1 are 32 and 33. If both
+ends propose edge code 5, they use $(33,32,33,32)$ and $(32,33,32,33)$
+in increasing bit order. Their group sums are $480+5$ and $480+10$. The point of spacing
+the blocks is to prevent other choices of block from producing those
+residues while satisfying all rows.
+
+\para{Proof.}
+The radix determines each group sum separately. Within a group the
+bits added to the multiples of $2M$ sum to at most $M-1$. Dividing by
+$2M$ and taking the floor gives a weighted sum of block indices equal
+to $h(M-1)$. The two rows of block 0 must therefore use that block
+in every column. After the smaller blocks are exhausted, all remaining
+indices are at least $h$, so equality forces every index of its two rows
+to be $h$. This proves the assertion inductively.
+
+The bits at the ends of a link are now complementary in each column,
+so their proposals coincide. Thus the two views of every edge agree
+and the paths make each position consistent. The selected vertices
+are distinct since the graph has no loops. Conversely, a clique gives
+consistent proposals. Using their bits and complements places both
+digits of each block once per column.\done
+
+\newpage
+\section{How paths describe schedules}
+
+We use Position Matching and the padding method of \cite{soda}. We
+include the details to track $r$. Call one visit primary at $p\le d$ and
+the other secondary at $t\le p+d$. This is equivalent to the chronological
+definition, since if $t<p$ then both visits are within the first $d$ slots.
+
+\para{Canonical positions \cite{kmtp}.}
+In a feasible designation maximizing the sum of primary positions, let
+$p_1<\cdots<p_N$ be their sorted positions. Counting gives $p_i\le d_i$.
+If $p_i<d_i$ and $p_i+1$ is secondary, at least one primary among the
+first $i$ has deadline at least $d_i$. Swap it with that secondary.
+The primary can move later and the secondary earlier, a contradiction.
+Thus $p_N=d_N$ and $p_i=\min(d_i,p_{i+1}-1)$. We must match these
+positions bijectively to deadlines $d\ge p$ so the capacities $p+d$,
+sorted, dominate the remaining positions (targets) in order. This is
+also sufficient by pairing in that order.
+
+\para{Core and padding.}
+Our core has $s$ positions $[s]$, deadlines $i\le d_i\le s$ for $i\in[s]$
+and $s$ distinct prescribed targets in $[2s]$. Translate positions and
+deadlines by an even $c\ge s$ and targets by $2c$. Put $a=c+1$, $b=c+s$.
+The targets now lie in $[b+1,2b]$. Add one deadline at each odd position
+below $a$ and at every position of $[b+1,2b]$ outside the translated
+targets. These padding values are new and distinct.
+
+There are $N=c/2+s+c$ tasks. The recursion gives the padding positions
+and all of $[a,b]$ as primaries. Each of the two boundaries separates
+equal prefix counts of primaries and deadlines, so $d\ge p$ forces
+internal matching. Both padding groups match identically and the three
+groups of capacities are strictly separated. The secondary positions in
+order are the low evens, the translated targets, and $2b+1,\ldots,2b+c$.
+The $j$th low capacity is $4j-2\ge2j$ and the $j$th high capacity is
+at least $2b+2j$. Thus the schedule exists exactly for a feasible core.
+
+\para{Paths and thresholds.}
+Start with one deadline per core position. Delete one at each source
+and add extra copies at sinks. We will always have at least as many
+sources as extra copies in each prefix and equality overall. This gives
+$d_i\ge i$. Draw $p\to d$ and omit loops. Outdegree is at most one and
+indegree minus outdegree is the change in multiplicity. Pair incoming
+and continuing arcs arbitrarily. We get increasing paths from sources to
+extra copies. Conversely these degrees suffice by restoring loops.
+
+Let $q(h)$ be $\lfloor h/2\rfloor$ minus the number of targets at most
+$h$. From the even targets through $2s$, omit an even for each unit rise
+and insert an odd for each unit drop. Relative to the loops, an arc
+delays a capacity from $2p$ to $p+d$. Comparing prefix counts gives
+\begin{equation}
+ \#\{p\to d:2p\le h<p+d\}\ \ge\ q(h)
+ \qquad(0\le h\le 2s,\ h\text{ integral}). \label{cover}
+\end{equation}
+A path contributes at most once. An arrival at $p$ leaves it absent at
+$2p-1$, even if it continues immediately. For example, $4\to9\to12$
+contributes on $[8,13)$ and $[18,21)$, leaving threshold 17 uncovered.
+
+\newpage
+\section{The construction}
+
+A path's current start at a cut is its last position at or before the cut,
+provided the path has started and has yet to end. The intended operation
+takes a value at $a$ and a recent start called a guard. Move $a$ to a
+prescribed endpoint $Z$ and the guard to $y=(a+Z)/2$. The contribution
+from $a$ ends exactly when the one from $y$ can begin. We arrange
+demands so that this average is an \emph{upper bound} even for other
+routings. The last stage will force equality.
+
+\para{Scales.}
+Use the digit parameters from Section 2 and set
+\begin{align*}
+ w&=2m, & D&=2^{J+12}KR^3, & P&=1000D,\\
+ G_0&=10^6mP\,2^{J+6}, & U_0&=2G_0, & F_0&=U_0-G_0/2.
+\end{align*}
+For $1\le t\le J+2$ put
+\[
+ G_t=100G_{t-1},\qquad U_t=U_{t-1}+G_t,\qquad
+ F_t=(F_{t-1}+U_t)/2.
+\]
+Within a stage write $U=U_{t-1}$, $g=G_{t-1}$, $V=U_t=U+100g$.
+For $0\le t\le J$ the nominal positions, in two groups of $m$, are
+\[
+ B_i(t)=F_t+2^{J-t}iP,\qquad A_i(t)=F_t+2^{J-t}(100m+i)P,
+ \qquad i\in[m].
+\]
+Start paths at these $w$ positions for $t=0$ and at the $w$ guard
+positions $U_0-w+1,\ldots,U_0$. Start $q$ at zero and raise it at
+twice each source, including later ones. All unspecified changes are zero.
+
+\para{Generation $t=1,\ldots,J$.}
+For every digit $d$ make two endpoints
+\begin{equation}
+ Z=V+2^{J-t+1}\cdot16W_t z,\qquad
+ z=\begin{cases}-4K+2d &\text{type B},\\ -d&\text{type A}.\end{cases}
+ \label{end}
+\end{equation}
+For each new nominal $Y\in\{B_i(t),A_i(t):i\in[m]\}$ drop $q$ by one at
+\begin{equation}
+ C=U+Y-4D+1. \label{gen}
+\end{equation}
+For $t<J$ raise $q$ at twice each endpoint. For $t=J$ instead put an
+extra deadline at each endpoint. Demand falls from $2w$ to $w$ and
+returns to $2w$ except in generation $J$. In the intended use the old
+values go to the endpoints in some order. Before the last generation
+these endpoints become the next guards.
+
+\para{Refresh $t=J+1,J+2$.}
+Create $m$ new sources at $U+3g-m+1,\ldots,U+3g$. Put $m$ extra copies
+at $V$, the common endpoint. Drop $q$ once per $i\in[m]$ at
+\begin{equation}
+ C=U+3g+Y-4D+1,\qquad Y=F_t+iP/2^{t-J}. \label{ref}
+\end{equation}
+Demand goes from $2m$ to $3m$ and back to $2m$. The intended operation
+averages B with $V$ while A waits.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\hline
+Stage & Paths entering, including births & Extra copies & Paths leaving\\
+\hline
+$t<J$ & $4m$ & $0$ & $4m$\\
+$t=J$ & $4m$ & $2m$ & $2m$\\
+Each refresh & $3m$ & $m$ & $2m$\\
+Terminal & $2m$ & $2m$ & $0$\\
+\hline
+\end{tabular}
+\end{center}
+
+\newpage
+\para{Terminal stage.}
+Write $U=U_{J+2}$, $g=G_{J+2}$ and $s=U+100g+1$. Put $2m$ extra copies
+at $s$. Abbreviate $A_i=A_i(J)$, $B_i=B_i(J)$ and put
+\[
+ T(b)=\frac{(b+U_{J+1})/2+U_{J+2}}2,\qquad
+ X_i=T(B_i)=F_{J+2}+iP/4.
+\]
+For $0\le v<R^3$ integral define
+\begin{align}
+ a_i(v)&=A_i-16v,& x_i(v)&=X_i-16K\sum_{t=1}^J W_t+8v,\nonumber\\
+ C_i&=\frac{a_i(v)+s+1}{2}+x_i(v). \label{term}
+\end{align}
+The $v$ terms in $C_i$ cancel. Drop $q$ at each $C_i$, from $2m$ to
+$m$ in total. For each $v\in L_i$ drop at $a_i(v)+s$ and rise at the
+next integer. Call this one-integer exception a \emph{dip}. Finally drop
+at $m$ successive odd integers starting at $2(U+60g)+1$ to reach zero.
+
+\para{Checks on the layout.}
+The ratio $(U_t-F_t)/G_t$ starts at $1/2$ and maps $\lambda$ to
+$1/2+\lambda/200$, so it stays in $[.50,.506]$. We have
+\[
+ 2^J\cdot101mP<G_0/10^5,\qquad
+ \sum_t W_t=(M-1)(1+R+R^2)<R^3,\qquad
+ 64\cdot2^J K\sum_t W_t<D .
+\]
+Thus every $Y$ in \eqref{gen} or \eqref{ref} lies between $U+49.74g$
+and $U+49.76g$. Endpoints in \eqref{end} are distinct in $[V-D,V]$,
+all of type B below all of type A. Within each stage the $Y$'s are
+separated by at least $P/4$. At the terminal stage $U-U_J=1.01g$ and
+$G_J=g/10^4$, giving
+\[
+ 1.010g<U-a_i(v)<1.011g,\qquad .499g<U-x_i(v)<.507g .
+\]
+Thus the $C_i$ lie between $2U+48g$ and $2U+50g$ with spacing $3P/4$.
+All dips lie between $2U+98g$ and $2U+100g$. They are distinct, with
+at least one ordinary threshold between them, since $16R^3<D$.
+
+The powers of two in $G_0$ and $P$ leave all centers divisible by four
+after the indicated halvings. In particular $s\equiv1\pmod4$, $a_i(v)$
+is divisible by four and $x_i(v)$ is even. All drops are odd and rises
+even, without collisions. Since $q$ returns to zero we have $s$ distinct
+targets. Sources precede enough sinks to give the prefix condition of
+Section 3. The $4m+2m$ sources balance $2m+m+m+2m$ extra copies.
+
+\para{Size.}
+Take $c=s+1$ for padding. Since $M\le2(n^2+1)$, $2^J=M^3$ and
+$100^J\le 2^{7J}$, even the explicit padded instance has size polynomial
+in $n$ and $k$ with absolute exponents. The construction including
+sorting is a parameterized reduction in size and time. Its surplus
+is exactly $6m$.
+
+\newpage
+\section{A clique gives a schedule}
+
+Take an array from Lemma 1. In generation $t$ give both values of row
+$i$ its digit in column $t$, using the respective endpoint types. Send
+each old value $a$ to that $Z$, and send one guard to $(a+Z)/2$. Use
+the endpoints as the next guards if $t<J$, otherwise end the paths
+there. In the refreshes do the same with the B values, new guards and
+common endpoint $V$. The A values wait.
+
+At generation $j\ge t$ the displacement due to column $t$ is
+$2^{J-j}\cdot16W_t z$. Thus all values, including the two later halvings,
+are integral. Total displacement is nonpositive and of magnitude below
+$D$. Spacing keeps all the new starts distinct, except for the prescribed
+common sinks. Each guard starts within $D$ of the greatest guard position,
+so its arc reaches at least its assigned drop in \eqref{gen} or \eqref{ref}.
+Indeed a guard at $p\ge M'-D$ moves to $y\ge Y-D$,
+where $M'$ is $U$ or $U+3g$. Thus $p+y\ge M'+Y-2D>C$.
+In each pair the old value contributes until twice the new value, when
+the new value can take over. At each rise at $2Z$ the new guard contributes
+as well. A path waiting for a later stage reaches at least the first drop
+of that stage, so these contributions persist as required.
+
+For row sum $v\in L_i$ the last starts are $a_i(v),x_i(v)$ by
+\eqref{end} and the two refreshes. Send the former to $s$ and the latter
+to $e=(a_i(v)+s+1)/2$ and then to $s$. Their first capacities are
+$2e-1$ and $C_i$. From $C_i$ one unit suffices for this pair except at
+$2e-1$, where the dip permits zero. From $2e$ the last arc covers
+past all final drops since $e+s>2(U+60g)+2m$. This proves \eqref{cover}
+and gives a schedule after padding.
+
+\section{Bounds for arbitrary paths}
+
+Assume now that the core is feasible. We impose no roles on its paths.
+At an arrival $p$ the path cannot contribute at $2p-1$. During the
+initial births demand there equals the number already born, so there
+are no arrivals through $U_0$. The same argument forbids arrivals
+before or at the last new birth in either refresh.
+
+\para{Counts in a generation or refresh.}
+Let $f$ count entering paths including new births, $b$ count drops,
+and $M'$ be the greatest allowed starting position. These triples are
+$(2w,w,U)$ and $(3m,m,U+3g)$ respectively. Put
+\[
+ L=U+49.65g,\qquad Q=U+52g,\qquad H=U+90g.
+\]
+Call a path early if its first arrival in this stage is by $Q$, late
+if in $(Q,V]$, and retained if it does not arrive through $V$. A birth counts only as a start. Call the sum of the entering start and the
+first arrival the first capacity, even for a path moving only later.
+
+\para{Why two cuts suffice.}
+A path reaching a position by $Q$ must lose its initial contribution
+before $2L$, but cannot yet have regained it at $2L-1$. A path first moving
+after $Q$ but by $V$ must miss $2Q$. The budget of absences at
+these two thresholds will bound how many paths can move. We first
+derive this bound, then use the final comparison to force equality.
+
+\newpage
+Write $C_j$ for the $j$th drop in this stage. Each first capacity must reach $C_1$.
+Indeed the path must contribute just before the drops begin. An earlier
+expiry would either leave it absent at the entering cut or create a gap
+while all paths were required. Hence the first
+arrival is at least $C_1-M'>L$. All $b$ drops precede $2L-1$ and
+no path can contribute a second time before $2L$. Testing at $C_j-1$
+for the ordered drops shows that at most $j-1$ first capacities are
+below $C_j$ for $1\le j\le b$.
+
+At $2L-1$ every early path is absent since $M'+Q<2L-1$. At $2Q$
+every late path is absent since $M'+V<2Q$. With $E$ early and $I$
+retained we conclude
+\begin{equation}
+ E\le b,\qquad E+I\ge f-b,\qquad I\ge f-2b. \label{counts}
+\end{equation}
+
+\para{Lemma 2.}
+\emph{If $I=f-2b$, there are $b$ early and $b$ late paths. Each late
+first capacity is at least $2L$. Sorted late first arrivals are bounded
+above by the sorted prescribed endpoints. If $y$ ranges over the last
+starts of early paths at the exit, then}
+\begin{equation}
+ 2\max y\le\max\{\text{late first capacities}\}. \label{max}
+\end{equation}
+
+\para{Proof.}
+Both count inequalities are tight. At $2L-1$ only the early first
+arcs can have expired. Late first arrivals are at least $2L-M'>H$.
+From the maximum late first capacity (below $2Q$) through $2H$ all
+early paths are needed, since late paths are absent and retained paths
+contribute at most $I$. Early first arcs have expired, so each early
+path has arrived by half that maximum. It cannot move again through
+$H$ by the test at $2p-1$. Moving next in $(H,V]$ would give a capacity
+at most $Q+V<2H$, also impossible. This proves \eqref{max}.
+
+If there are sinks, the $b$ late paths must supply all $b$ terminations.
+If instead demand rises at $2Z_j$ for the $j$th smallest endpoint, at
+least $j$ late paths must have arrived by $Z_j$ to supply that demand.
+Both cases give the sorted bound on first arrivals.\done
+
+\para{Terminal comparison.}
+Use $L=U+48g$ and $Q=U+52g$ here. The same first-capacity argument
+works, as $C_1-U>L$ and the dips are after $2L$. There are no dips at
+$2L-1$ or $2Q$. Every path ends by $s$, so the same two counts with
+$f=2m$, $b=m$, $I=0$ give $m$ early paths and $m$ late paths. Early
+first capacities expire before $2L$. Late ones are at least $2L$, at
+most $U+s<2Q$, and their first arrivals are beyond $Q$.
+
+Sort early first arrivals $e_j$ with starts $p_j$. Separately sort late
+first capacities $t_j$ with starts $r_j$. On the integer interval
+$[t_j,2e_j)$ at most $j-1$ early and $m-j$ late paths can contribute.
+If nonempty it is within $[2L,2Q]$, so it fits in one isolated dip.
+Consequently
+\begin{equation}
+ 2e_j\le t_j+1\le r_j+s+1. \label{pair}
+\end{equation}
+Equality in the first inequality requires a dip at $t_j$.
+
+\newpage
+The sorted early first capacities dominate the $C_i$ by the tests at
+$C_i-1$. In particular $p_j+e_j\ge\min_i C_i$, regardless of their
+order. With \eqref{pair} and the terminal age bounds this yields
+\begin{equation}
+ 2p_j+r_j\ge 2\min_i C_i-s-1
+   =\min_i\{A_i+2x_i(0)\}\ge3U-2.04g . \label{age}
+\end{equation}
+
+\section{Forcing the roles backwards}
+
+\para{Both refreshes retain exactly $m$ paths.}
+Any start retained through the second refresh is at most $U-.97g$
+in terminal coordinates, even allowing new guards. Two such starts
+cannot be paired in \eqref{age}, so at most $m$ were retained. At least
+$m$ were retained by \eqref{counts}. Hence Lemma 2 applies. The early
+paths in this refresh are precisely the new guards. Indeed, in its own
+stage coordinates, a start at most $U$ would first arrive at or after
+$\min C-U>Q$ by \eqref{ref}. Late inputs therefore come from the
+previous stage and are at least $2L-V=U-.7g$ by the late capacity bound.
+
+These $m$ inputs are too recent to have been retained through the first
+refresh, whose retained outputs are at most $U-.97g$ at the same
+boundary. Thus the first refresh also retained exactly $m$ by
+\eqref{counts}. Again its early inputs were the new guards. Its early
+outputs must be the late inputs to the second refresh, leaving the same
+$m$ starts unchanged through both. By \eqref{max} the refreshed starts
+are at most $U-.48g$ in terminal coordinates. A retained $p_j$ in
+\eqref{age} would therefore give $2p_j+r_j\le3U-2.42g$. Hence all
+retained starts occur as $r_j$ and all refreshed ones as $p_j$.
+
+\para{No generation retains a path.}
+Write $u=U_J$, $g'=G_J$. Twice applying \eqref{max} gives $p_j\le T(u)$.
+Since $A_i\ge u-.506g'$ and $x_i(0)\ge T(u-.507g')$, \eqref{age} and
+the slope $1/4$ of $T$ give
+\[
+ r_j\ge u-(.506+.507/2)g'>u-.78g'.
+\]
+The other $m$ starts at $u$ were late inputs of the first refresh and
+are at least $u-.7g'$. None could have been retained through generation
+$J$, which started at $u-g'$.
+
+In any generation with zero retention, Lemma 2 bounds the late inputs
+below by $2L-V=U-.7g$. By \eqref{max}, early outputs are at most
+$(U+V)/2=U+50g$. Thus early inputs are at least
+$\min C-(U+50g)>U-.27g$. All inputs postdate the preceding generation's
+initial cut, proving zero retention backwards throughout. Initially the
+nominal values are below $U-.27g$, so only guards can be early. At every
+later generation the preceding early outputs are at most $U-.50g$ in
+the new coordinates. They too must be late inputs. The remaining paths
+act as guards, regardless of any extra moves near the previous endpoints.
+
+The two refreshes explain the coefficient in the backward bound.
+A terminal early start has weight two in \eqref{age}. With two halvings
+the effect of an earlier B input on that bound has weight only $1/2$.
+This is what makes the bound on $r_j$ strong enough to exclude a path
+that skipped the last generation.
+
+\newpage
+\section{Individual bounds and the final equality}
+
+\para{Lemma 3.}
+\emph{In the equality case of \eqref{counts}, suppose the ordered late
+inputs are bounded above by respective nominals whose averages with
+$V$ are the ordered centers $Y_1,\ldots,Y_b$ of the drops. Sort late
+first capacities $t_i$ and early first arrivals $e_i$ separately. Let
+$y_i$ be the exit start of the early path arriving first at $e_i$.
+Then the capacity $t_i$ belongs to late input $i$ and}
+\begin{equation}
+ Y_i-4D\le e_i\le y_i\le t_i/2\le Y_i . \label{rank}
+\end{equation}
+
+\para{Proof.}
+The sorted early capacities dominate the drops, and no guard starts
+above $M'$, so $e_i\ge Y_i-4D$. Late input $i$ has capacity at most
+$2Y_i$, hence also $t_i\le2Y_i$ by sorting. At threshold $t_i$ at
+least $i$ early paths must already have arrived since $2L\le t_i<2Q$.
+Thus $2e_i\le t_i$. The intervals $[2Y_i-8D,2Y_i]$ are disjoint and
+ordered. The first $i$ inputs must occupy the first $i$ capacity ranks
+because the next rank exceeds $2Y_i$. This identifies all ranks.
+
+It remains to control extra moves. Throughout $[t_i,2e_{i+1})$ the
+first $i$ early paths must all contribute. For $i=b$ use $[t_b,2Q]$.
+If path $i$ first moves beyond $t_i/2$ at a position $p\le Q$, its
+absence at $2p-1$ places that threshold outside all these intervals
+of ranks at least $i$. Hence $e_j\le p\le t_j/2$ for some $j>i$.
+Its preceding start is at most $Y_i$. The arc to $p$ expires by
+$Y_i+Y_j<2e_j-1$, since centers differ by at least $P/4$. This contradicts
+required coverage at $2e_j-1$ for rank $j-1$. Lemma 2 already excludes
+later moves through $V$.\done
+
+\para{Which values wait?}
+Applying Lemma 3 successively through generation $J$ is valid because
+each next nominal is the preceding one averaged with $V$. The final
+values lie within $4D$ below their centers, in order. Write these
+values as $\beta_i$ for B and $\alpha_i$ for A. We can sharpen the
+bound on all $p_j$ to $T(A_m)$ by \eqref{max} twice. Since
+$x_i(0)\ge T(B_1)-D$, \eqref{age} gives
+\[
+ r_j\ge A_1-(A_m-B_1)/2-2D>B_m .
+\]
+The last inequality follows from the $100m$ offset. Thus A waits and
+B is refreshed twice. Lemma 3 applies to both refreshes, with common
+endpoint $V$, giving refreshed outputs at most $T(\beta_i)$ in order.
+
+The argument ranks early paths by the order of their first arrivals.
+No step has required two guards to arrive in the order of their starting
+positions. The rank that matters in \eqref{rank} links an early output
+to a late input via the sorted capacities.
+
+\newpage
+\para{A weighted sum.}
+Assign the late paths in each generation bijectively to the endpoints
+by sorting their first arrivals and the endpoints. By Lemma 2 each
+first arrival is at most its assigned endpoint. By Lemma 3 each value
+output is therefore at most the average of its own previous input and
+that assigned endpoint.
+
+Weight A outputs by $1$ and B outputs by $1/2$. At every generation
+the bound on the weighted sum is maximized by giving the largest $m$
+endpoints to A. Any exchange across the two types loses strictly.
+On iterating the averages, the displacement due to an endpoint in
+column $t$ has coefficient $16W_t$ on $z$ at generation $J$. At the
+maximizing split the sums of the digits cancel, since
+\[
+ \sum_d\bigl(-d+\tfrac12(-4K+2d)\bigr)=-2mK .
+\]
+Thus the column contributes $-32mKW_t$. Every averaging loss has
+positive weight after all later halvings. Since $2T$ has slope $1/2$,
+adding its constant term for each B row yields
+\begin{equation}
+ \sum_i(\alpha_i+2T(\beta_i))\le \sum_i(A_i+2x_i(0)). \label{upper}
+\end{equation}
+But \eqref{pair} and domination of the drops by the early capacities give
+\[
+ \sum_i(A_i+2x_i(0))=2\sum_i C_i-m(s+1)
+ \ \le\ \sum_j(r_j+2p_j)
+ \ \le\ \sum_i(\alpha_i+2T(\beta_i)).
+\]
+All inequalities are equalities. Every generation averages exactly
+with its assigned endpoints and uses the maximizing split. Since each slack in \eqref{pair}
+is nonnegative, $t_j=r_j+s=2e_j-1$ is a dip for every $j$. Therefore
+$\alpha_i=A_i-16\sum_t W_t d_{it}$, with a permutation of digits in
+each column. Its dip can only come from row $i$ by separation. Its sum
+is in $L_i$, so Lemma 1 gives a clique. This proves the theorem.\done
+
+\section{Limits and review status}
+
+An FPT algorithm in $r$ would imply $\mathrm{FPT}=\W$. The proof does
+not exclude XP or answer the separate question for the number of distinct
+deadlines. The explicit instances are very large. The accompanying finite
+checks use compressed events for the reduction and exhaustive searches
+only on small domains. The proof does not depend on those checks.
+
+The proofs, programs and text were produced with heavy use of AI systems.
+One independent AI review re-derived the proofs. No human expert or journal
+has reviewed this work.
+
+\begingroup
+\small
+\begin{thebibliography}{3}
+\bibitem{soda} S. Kanellopoulos, C. Pergaminelis, M. Kokkou, E. Markou
+and A. Pagourtzis. Finite Pinwheel Scheduling: the $k$-Visits Problem.
+SODA 2026, 355--371. \href{https://arxiv.org/abs/2507.11681}{arXiv:2507.11681}.
+\bibitem{kmtp} S. Kanellopoulos, G. Mitropoulos, C. Pergaminelis and
+T. Tolias. Hardness, Tractability and Density Thresholds of finite
+Pinwheel Scheduling Variants. \href{https://arxiv.org/abs/2604.16030v7}{arXiv:2604.16030v7}, 2026.
+\bibitem{df} R. G. Downey and M. R. Fellows.
+Fixed-parameter tractability and completeness II: On completeness for W[1].
+\emph{Theoretical Computer Science} 141 (1995), 109--131.
+\end{thebibliography}
+\endgroup
+\end{document}
