@@ -3,7 +3,7 @@ message: "Please cite this work if you use the proof or the accompanying softwar
 title: "The parameterized complexity of 2-Visits with few duplicate deadlines"
 authors:
   - name: "dIHlHIb"
-version: "1.0.0"
+version: "1.1.0"
 type: software
 license:
   - MIT

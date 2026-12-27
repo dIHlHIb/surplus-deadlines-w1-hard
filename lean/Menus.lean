@@ -230,7 +230,7 @@ def ArrayFor (L : Fin 3 → Links α H) (z : Fin 3 → α → Nat) (l : Nat) :=
     (∀ c b, b < l → Perm H l (fun i => d c i b)) ∧
     ∀ i, pack (R H l) (fun c => word (d c i) l) = pack (R H l) (entry L z l i)
 
-private theorem room (h : Fin H) :
+theorem room (h : Fin H) :
     (base l h.val + 1)*(2^l-1) < R H l := by
   have hp : 0 < 2^l := Nat.pow_pos (by decide)
   have hx := apart (l := l) h.isLt

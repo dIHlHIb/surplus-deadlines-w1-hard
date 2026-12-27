@@ -3,7 +3,7 @@
 [Kanellopoulos, Pergaminelis, Kokkou, Markou and Pagourtzis (SODA 2026)](https://arxiv.org/abs/2507.11681) gave a linear-time algorithm for distinct deadlines. [Kanellopoulos, Mitropoulos, Pergaminelis and Tolias (ICALP 2026, full version v7, §8)](https://arxiv.org/pdf/2604.16030v7#page=27) proved strong NP-completeness at maximum multiplicity two. They ask “whether 2-Visits can be parameterized by the number of duplicates”. Their maximum-multiplicity bound allows arbitrarily many duplicates. We count each copy beyond the first and study fixed-parameter tractability.
 
 **Result.** 2-Visits is W[1]-hard for the number of surplus copies
-`r = number of tasks − number of distinct deadlines`. The reduction maps a simple graph and a clique size k to an instance with exactly `6k(k−1)` surplus copies. The implementation tests the main construction for graphs of order at least two and `k ≥ 3`. The paper handles the trivial inputs separately. The [paper](paper.pdf) gives the proof. Build the [LaTeX source](paper.tex) with two passes of pdfLaTeX using Latin Modern, amsmath, geometry and hyperref.
+`r = number of tasks − number of distinct deadlines`. The reduction maps a simple graph and a clique size k to an instance with exactly `6k(k−1)` surplus copies. The Python implementation tests the main construction for graphs of order at least two and `k ≥ 3`. The paper and Lean handle the trivial inputs separately. The [paper](paper.pdf) gives the proof. Build the [LaTeX source](paper.tex) with two passes of pdfLaTeX using Latin Modern, amsmath, geometry and hyperref.
 
 Each of N tasks with deadline d must occupy two slots x < y of a length-2N schedule, with x ≤ d and y − x ≤ d. In the proof the excess copies are endpoints of increasing paths. Counting which paths can contribute at the same time bounds a sequence of averages. Equality in a final comparison forces these averages to encode consistent choices of the clique vertices.
 
@@ -36,22 +36,31 @@ The deterministic suite uses one process and needs no network, solver or TeX ins
 
 The theorem rules out FPT in the surplus unless FPT = W[1]. It does not rule out XP. It leaves open the separate parameterization by the number of distinct deadlines. No conclusion about infinite pinwheel scheduling is intended.
 
-Even a triangle produces a core with more than 10⁶³ positions. The checks do not materialize it. They verify specific positive witnesses, and a removed dip invalidates that witness only. Negative graph cases use exhaustive clique and menu searches. The exclusion of arbitrary schedules in the general reduction rests on the proof.
+Even a triangle produces a core with more than 10⁶³ positions. The Python checks do not materialize it. They verify specific positive witnesses, and a removed dip invalidates that witness only. Negative graph cases use exhaustive clique and menu searches. The exclusion of arbitrary schedules in the general reduction rests on the proof.
 
 ## Authorship and review
 
-GitHub user dIHlHIb. The proofs, programs and text were produced with heavy use of AI systems. One independent AI review re-derived the proofs. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work.
+GitHub user dIHlHIb. The proofs, programs and text were produced with heavy use of AI systems. One independent AI review re-derived the proofs. An independent AI reader compared the original Lean statements with the text. A second AI reader compared the definitions and final theorems of the full reduction with the text and the source problem. No human expert or journal has reviewed this work.
 
 Code is licensed under MIT. Text and example data are licensed under CC BY 4.0. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).
 
 ## Lean 4.19.0
 
-Run `./check.sh` for the exact surplus of the padded list and correctness
-of the fixed small-input outputs. W[1]-hardness itself is not proved in Lean: both
-directions of the clique/schedule equivalence rely on the paper. See [STATUS](STATUS.md) and the
-[Lean notes](lean/README.md). The Python checks above are separate.
+Run `./check.sh` with Lean 4.19.0 on PATH, or set `LEAN` to the executable.
+The script checks the version, copies the toolchain pin and Lean sources
+to a temporary directory, scans for forbidden proof shortcuts and builds
+each file with one thread. The Python checks above are independent.
 
-The later Lean files add the clique versus menu equivalence for supplied link tables,
-canonical primary slots for arbitrary schedules, and the local rank
-and terminal comparisons. The general reduction still needs the links
-between these results. The same command runs all four files.
+For every simple graph and every natural k, `Visits.Simple.reduction`
+proves that the sorted deadline list has a schedule exactly when the graph
+has a k-clique. It also proves the exact surplus, the deadline constraints
+and an explicit polynomial bound on the expanded instance. For k ≥ 3 and
+n ≥ 2, `Visits.Simple.main` gives the exact number of tasks.
+
+The proof builds the link tables and targets, identifies the canonical
+primary slots and passes between schedules and paths in both directions.
+For arbitrary schedules it derives the counts needed for the local rank
+and terminal comparisons. Equality forces the selected values to belong
+to the graph's lists. The W[1] conclusion and the running time argument
+are in the paper. See [formal coverage](STATUS.md) and the
+[Lean guide](lean/README.md).
