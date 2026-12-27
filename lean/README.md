@@ -15,3 +15,23 @@ See [STATUS](../STATUS.md) for the precise scope. The file includes a
 triangle-size count for any targets and examples of both trivial outcomes.
 
 Author dIHlHIb. AI-assisted and without human expert or journal review.
+
+## Further checked steps
+
+* Menus.lean uses zero-based Fin indices. A Wiring gives the numbered
+  matching tables, inverse maps, reversed pairs, same-position links and
+  coverage of consecutive rows. The proof works even if there are extra
+  same-position links. The oriented edge is stored own vertex first.
+  For the second end in the graph ordering, reversing it gives the code in
+  the paper. Thus menus are represented by existential edge choices.
+  The statement applies in particular to simple symmetric graphs.
+  Triangle supplies actual tables, a positive and a negative example.
+* Canonical.lean maximizes the total of designated primaries by exchanges.
+  Packed means no primary can advance to a secondary within its deadline.
+  The suffix counts of any two packed placements agree by reverse induction.
+* Ranks.lean numbers paths from zero. The late capacities t are indexed by
+  late input rank. Early routes start at e and may have arbitrarily many
+  further arrivals. The final start receives unlimited credit. Tests.drop
+  and Tests.cover are the necessary local counts in the tight case.
+  The two-path-per-role example has a move from 41 to 43. The terminal
+  example uses the isolated dip at 91.

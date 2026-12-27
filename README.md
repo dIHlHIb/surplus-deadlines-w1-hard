@@ -50,3 +50,8 @@ Run `./check.sh` for the exact surplus of the padded list and correctness
 of the fixed small-input outputs. W[1]-hardness itself is not proved in Lean: both
 directions of the clique/schedule equivalence rely on the paper. See [STATUS](STATUS.md) and the
 [Lean notes](lean/README.md). The Python checks above are separate.
+
+The later Lean files add the clique versus menu equivalence for supplied link tables,
+canonical primary slots for arbitrary schedules, and the local rank
+and terminal comparisons. The general reduction still needs the links
+between these results. The same command runs all four files.
