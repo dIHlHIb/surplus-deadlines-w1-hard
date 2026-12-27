@@ -40,6 +40,13 @@ Even a triangle produces a core with more than 10⁶³ positions. The checks do 
 
 ## Authorship and review
 
-GitHub user dIHlHIb. The proofs, programs and text were produced with heavy use of AI systems. One independent AI review re-derived the proofs. No human expert or journal has reviewed this work.
+GitHub user dIHlHIb. The proofs, programs and text were produced with heavy use of AI systems. One independent AI review re-derived the proofs. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work.
 
 Code is licensed under MIT. Text and example data are licensed under CC BY 4.0. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).
+
+## Lean 4.19.0
+
+Run `./check.sh` for the exact surplus of the padded list and correctness
+of the fixed small-input outputs. W[1]-hardness itself is not proved in Lean: both
+directions of the clique/schedule equivalence rely on the paper. See [STATUS](STATUS.md) and the
+[Lean notes](lean/README.md). The Python checks above are separate.
